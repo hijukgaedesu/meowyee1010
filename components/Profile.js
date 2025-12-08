@@ -1,10 +1,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import { ArrowLeft, Calendar, MapPin, Bot, Heart, Save, Camera, MessageCircle, Share, Bookmark, Trash2, CheckCircle, Key, Plus, Download, Upload, Copy } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Bot, Heart, Save, Camera, MessageCircle, Share, Bookmark, Trash2, CheckCircle, Key, Plus } from 'lucide-react';
 import { EditProfileModal } from './EditProfileModal.js';
 import { ComposeBox } from './ComposeBox.js';
-import { saveAISettings, getAllData, restoreData } from '../services/storage.js';
+import { saveAISettings } from '../services/storage.js';
 
 const html = htm.bind(React.createElement);
 
@@ -31,10 +31,6 @@ export const Profile = ({
   const [editingAiId, setEditingAiId] = useState(1);
   const [apiKey, setApiKey] = useState('');
   
-  // Sync State
-  const [syncData, setSyncData] = useState('');
-  const [importText, setImportText] = useState('');
-
   const aiAvatarInputRef = useRef(null);
 
   useEffect(() => {
@@ -166,31 +162,6 @@ export const Profile = ({
   const handleSaveApiKey = () => {
       localStorage.setItem('gemini_api_key', apiKey);
       alert('API Key Saved! AI features are now enabled.');
-  };
-  
-  const handleExportData = () => {
-      const data = getAllData();
-      const jsonStr = JSON.stringify(data);
-      setSyncData(jsonStr);
-      navigator.clipboard.writeText(jsonStr).then(() => {
-          alert("Sync code copied to clipboard! Send this to your desktop/mobile to load your data.");
-      });
-  };
-  
-  const handleImportData = () => {
-      if (!importText.trim()) return;
-      try {
-          const data = JSON.parse(importText);
-          const success = restoreData(data);
-          if (success) {
-              alert("Data restored successfully! reloading...");
-              window.location.reload();
-          } else {
-              alert("Failed to restore data. Invalid format.");
-          }
-      } catch (e) {
-          alert("Invalid JSON format.");
-      }
   };
 
   const handleDeleteCheck = (id) => {
@@ -491,55 +462,6 @@ export const Profile = ({
                     >
                         Save
                     </button>
-                </div>
-            </div>
-
-            <!-- Cross Device Sync -->
-            <div className="mb-8 p-4 bg-[#f0f9ff] rounded-xl border border-blue-100">
-                 <div className="flex items-center gap-2 mb-2">
-                    <div className="p-1 bg-[#1d9bf0] rounded text-white"><${Share} size=${14} /></div>
-                    <h4 className="font-bold text-black">Cross-Device Sync (Backup/Restore)</h4>
-                </div>
-                <p className="text-xs text-gray-600 mb-4">
-                    Since this is a private app without a central server, data is stored on your device. 
-                    To move your data (Desktop ↔ Mobile), copy the Sync Code below.
-                </p>
-                
-                <div className="flex flex-col gap-4">
-                    <!-- Export -->
-                    <div>
-                        <button 
-                            onClick=${handleExportData}
-                            className="flex items-center gap-2 text-sm font-bold text-[#1d9bf0] hover:underline mb-2"
-                        >
-                            <${Copy} size=${16} /> Copy Sync Code (Export)
-                        </button>
-                        ${syncData && html`
-                            <div className="text-[10px] text-gray-400 break-all bg-white p-2 rounded border border-gray-200 max-h-[60px] overflow-hidden">
-                                ${syncData.substring(0, 100)}... (Copied to clipboard)
-                            </div>
-                        `}
-                    </div>
-
-                    <!-- Import -->
-                    <div className="border-t border-blue-100 pt-3">
-                         <label className="text-xs font-bold text-gray-700 block mb-1">Paste Sync Code to Restore (Import)</label>
-                         <div className="flex gap-2">
-                             <input 
-                                type="text"
-                                value=${importText}
-                                onChange=${(e) => setImportText(e.target.value)}
-                                className="flex-1 border border-gray-300 rounded-md px-3 py-1 text-sm outline-none focus:border-[#1d9bf0]"
-                                placeholder="Paste JSON code here..."
-                             />
-                             <button 
-                                onClick=${handleImportData}
-                                className="bg-[#1d9bf0] text-white text-xs font-bold px-3 py-1 rounded-md hover:bg-[#1a8cd8] transition-colors whitespace-nowrap"
-                             >
-                                <${Download} size=${14} className="inline mr-1" /> Restore
-                             </button>
-                         </div>
-                    </div>
                 </div>
             </div>
 

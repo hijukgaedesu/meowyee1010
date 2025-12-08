@@ -142,23 +142,15 @@ export const EditProfileModal = ({ userProfile, onClose }) => {
                     label="Following" 
                     name="following" 
                     type="text"
-                    inputMode="numeric"
                     value=${formData.following ?? ''} 
-                    onChange=${(e) => {
-                        const val = e.target.value.replace(/[^0-9]/g, '');
-                        handleChange({ target: { name: 'following', value: val }});
-                    }} 
+                    onChange=${handleChange} 
                 />
                  <${FloatingInput} 
                     label="Followers" 
                     name="followers" 
                     type="text"
-                    inputMode="numeric"
                     value=${formData.followers ?? ''} 
-                    onChange=${(e) => {
-                        const val = e.target.value.replace(/[^0-9]/g, '');
-                        handleChange({ target: { name: 'followers', value: val }});
-                    }} 
+                    onChange=${handleChange} 
                 />
             </div>
         </div>
